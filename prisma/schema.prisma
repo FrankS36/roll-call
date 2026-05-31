@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Officer {
+  id                String       @id @default(cuid())
+  name              String
+  badgeNumber       String
+  defaultAssignment String       @default("")
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  shiftRosters ShiftRoster[]
+  attendances  Attendance[]
+  attestations Attestation[]
+  assignments  Assignment[]
+}
+
+model Shift {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  roster    ShiftRoster[]
+  briefings Briefing[]
+}
+
+model ShiftRoster {
+  id        String @id @default(cuid())
+  shiftId   String
+  officerId String
+
+  shift   Shift   @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  officer Officer @relation(fields: [officerId], references: [id], onDelete: Cascade)
+
+  @@unique([shiftId, officerId])
+}
+
+model Briefing {
+  id           String    @id @default(cuid())
+  shiftId      String
+  date         String // YYYY-MM-DD
+  status       String    @default("live") // live | locked
+  passdownText String    @default("")
+  accessCode   String    @unique
+  createdAt    DateTime  @default(now())
+  startedAt    DateTime?
+  lockedAt     DateTime?
+
+  shift        Shift             @relation(fields: [shiftId], references: [id])
+  bulletin     TrainingBulletin?
+  attendances  Attendance[]
+  attestations Attestation[]
+  assignments  Assignment[]
+}
+
+model TrainingBulletin {
+  id         String @id @default(cuid())
+  briefingId String @unique
+  title      String
+  body       String
+  category   String
+
+  briefing     Briefing      @relation(fields: [briefingId], references: [id], onDelete: Cascade)
+  attestations Attestation[]
+}
+
+model Attendance {
+  id          String    @id @default(cuid())
+  briefingId  String
+  officerId   String
+  status      String    @default("absent") // present | late | absent
+  checkedInAt DateTime?
+
+  briefing Briefing @relation(fields: [briefingId], references: [id], onDelete: Cascade)
+  officer  Officer  @relation(fields: [officerId], references: [id], onDelete: Cascade)
+
+  @@unique([briefingId, officerId])
+}
+
+model Assignment {
+  id         String @id @default(cuid())
+  briefingId String
+  officerId  String
+  assignment String
+
+  briefing Briefing @relation(fields: [briefingId], references: [id], onDelete: Cascade)
+  officer  Officer  @relation(fields: [officerId], references: [id], onDelete: Cascade)
+
+  @@unique([briefingId, officerId])
+}
+
+model Attestation {
+  id             String    @id @default(cuid())
+  briefingId     String
+  officerId      String
+  bulletinId     String
+  acknowledged   Boolean   @default(false)
+  acknowledgedAt DateTime?
+
+  briefing Briefing         @relation(fields: [briefingId], references: [id], onDelete: Cascade)
+  officer  Officer          @relation(fields: [officerId], references: [id], onDelete: Cascade)
+  bulletin TrainingBulletin @relation(fields: [bulletinId], references: [id], onDelete: Cascade)
+
+  @@unique([briefingId, officerId])
+}
