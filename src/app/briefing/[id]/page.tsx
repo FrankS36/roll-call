@@ -35,7 +35,7 @@ export default function BriefingPage({ params }: { params: Promise<{ id: string 
   const [manualTime, setManualTime] = useState("");
   const [lockError, setLockError] = useState("");
   const [copied, setCopied] = useState(false);
-  const [showQR, setShowQR] = useState(false);
+  const [showQR, setShowQR] = useState(true);
   const assignmentInputRef = useRef<HTMLInputElement>(null);
 
   const fetchBriefing = useCallback(async () => {
@@ -190,9 +190,6 @@ export default function BriefingPage({ params }: { params: Promise<{ id: string 
                   <svg className="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /></svg>
                 )}
               </button>
-              <button onClick={() => setShowQR(!showQR)} className="p-1.5 rounded-lg hover:bg-surface-hover cursor-pointer transition-colors" title="Show QR code">
-                <svg className="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" /></svg>
-              </button>
             </div>
             {/* Timer / start time */}
             {briefing.startedAt ? (
@@ -223,59 +220,11 @@ export default function BriefingPage({ params }: { params: Promise<{ id: string 
         </div>
       </header>
 
-      {/* ── QR Code Panel ── */}
-      {showQR && (() => {
-        const origin = typeof window !== "undefined" ? window.location.origin : "";
-        const joinUrl = `${origin}/join/${briefing.accessCode}`;
-        const fullTrainingUrl = trainingUrl ? `${origin}${trainingUrl}` : null;
-        return (
-          <div className="border-b border-border bg-surface-raised px-4 py-6">
-            <div className="max-w-[1400px] mx-auto flex items-center justify-center gap-10 flex-wrap">
-              <div className="bg-white p-5 rounded-2xl">
-                <QRCode value={joinUrl} size={200} level="L" />
-              </div>
-              <div className="space-y-4 max-w-sm">
-                <div>
-                  <div className="text-xs text-slate-500 uppercase tracking-wider mb-1">Officers: scan to check in &amp; view training</div>
-                  <div className="font-mono text-5xl font-black tracking-[0.2em] text-accent">{briefing.accessCode}</div>
-                </div>
-                <p className="text-sm text-slate-400">
-                  Scan the QR code or enter the code at <span className="text-slate-300">{origin || "this site"}</span>
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() => { navigator.clipboard.writeText(joinUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
-                    className="px-4 py-2 text-xs rounded-lg bg-accent hover:bg-blue-500 font-medium transition-colors cursor-pointer"
-                  >
-                    {copied ? "Copied!" : "Copy Join Link"}
-                  </button>
-                  {fullTrainingUrl && (
-                    <button
-                      onClick={() => { navigator.clipboard.writeText(fullTrainingUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
-                      className="px-4 py-2 text-xs rounded-lg bg-surface hover:bg-surface-hover border border-border font-medium transition-colors cursor-pointer"
-                      title="Copies a self-contained link with the full training text — works without a server"
-                    >
-                      {copied ? "Copied!" : "Copy Training Permalink"}
-                    </button>
-                  )}
-                </div>
-                {fullTrainingUrl && (
-                  <p className="text-[10px] text-slate-600">Training permalink contains the full bulletin text — officers can bookmark it as a permanent offline record.</p>
-                )}
-              </div>
-              <button onClick={() => setShowQR(false)} className="self-start text-slate-600 hover:text-white cursor-pointer p-1">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
-            </div>
-          </div>
-        );
-      })()}
-
-      {/* ── MAIN: Two equal panels ── */}
+      {/* ── MAIN: Two panels ── */}
       <main className="flex-1 flex flex-col lg:flex-row max-w-[1400px] mx-auto w-full">
 
-        {/* ── LEFT PANEL: Roster ── */}
-        <div className="lg:w-1/2 border-b lg:border-b-0 lg:border-r border-border overflow-y-auto flex flex-col">
+        {/* ── LEFT PANEL: Roster + QR ── */}
+        <div className="lg:w-[380px] xl:w-[420px] shrink-0 border-b lg:border-b-0 lg:border-r border-border overflow-y-auto flex flex-col">
           {/* Header bar */}
           <div className="px-4 py-2.5 border-b border-border sticky top-0 bg-surface-raised z-10 flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -398,10 +347,49 @@ export default function BriefingPage({ params }: { params: Promise<{ id: string 
               );
             })}
           </div>
+
+          {/* QR Code — always visible at bottom of roster */}
+          {(() => {
+            const origin = typeof window !== "undefined" ? window.location.origin : "";
+            const joinUrl = `${origin}/join/${briefing.accessCode}`;
+            const fullTrainingUrl = trainingUrl ? `${origin}${trainingUrl}` : null;
+            return (
+              <div className="border-t border-border bg-surface-raised p-4">
+                <div className="flex items-center gap-4">
+                  <div className="bg-white p-2.5 rounded-xl shrink-0">
+                    <QRCode value={joinUrl} size={100} level="L" />
+                  </div>
+                  <div className="space-y-2 min-w-0">
+                    <div>
+                      <div className="text-[10px] text-slate-500 uppercase tracking-wider">Scan to check in</div>
+                      <div className="font-mono text-2xl font-black tracking-[0.15em] text-accent">{briefing.accessCode}</div>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        onClick={() => { navigator.clipboard.writeText(joinUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
+                        className="px-3 py-1.5 text-[10px] rounded-lg bg-accent hover:bg-blue-500 font-medium transition-colors cursor-pointer"
+                      >
+                        {copied ? "Copied!" : "Copy Link"}
+                      </button>
+                      {fullTrainingUrl && (
+                        <button
+                          onClick={() => { navigator.clipboard.writeText(fullTrainingUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
+                          className="px-3 py-1.5 text-[10px] rounded-lg bg-surface hover:bg-surface-hover border border-border font-medium transition-colors cursor-pointer"
+                          title="Self-contained link with full training text"
+                        >
+                          {copied ? "Copied!" : "Training Permalink"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
         </div>
 
         {/* ── RIGHT PANEL: Briefing content ── */}
-        <div className="lg:w-1/2 overflow-y-auto">
+        <div className="flex-1 min-w-0 overflow-y-auto">
           {/* Pass-down */}
           <div className="border-b border-border">
             <div className="px-5 py-3 flex items-center justify-between border-b border-border-subtle">
