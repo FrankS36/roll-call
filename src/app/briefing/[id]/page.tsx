@@ -275,6 +275,45 @@ export default function BriefingPage({ params }: { params: Promise<{ id: string 
             </div>
           </div>
 
+          {/* QR Code — always visible above roster */}
+          {(() => {
+            const origin = typeof window !== "undefined" ? window.location.origin : "";
+            const joinUrl = `${origin}/join/${briefing.accessCode}`;
+            const fullTrainingUrl = trainingUrl ? `${origin}${trainingUrl}` : null;
+            return (
+              <div className="border-b border-border bg-surface-raised p-4">
+                <div className="flex items-center gap-4">
+                  <div className="bg-white p-2.5 rounded-xl shrink-0">
+                    <QRCode value={joinUrl} size={100} level="L" />
+                  </div>
+                  <div className="space-y-2 min-w-0">
+                    <div>
+                      <div className="text-[10px] text-slate-500 uppercase tracking-wider">Officers: scan to check in</div>
+                      <div className="font-mono text-2xl font-black tracking-[0.15em] text-accent">{briefing.accessCode}</div>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        onClick={() => { navigator.clipboard.writeText(joinUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
+                        className="px-3 py-1.5 text-[10px] rounded-lg bg-accent hover:bg-blue-500 font-medium transition-colors cursor-pointer"
+                      >
+                        {copied ? "Copied!" : "Copy Link"}
+                      </button>
+                      {fullTrainingUrl && (
+                        <button
+                          onClick={() => { navigator.clipboard.writeText(fullTrainingUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
+                          className="px-3 py-1.5 text-[10px] rounded-lg bg-surface hover:bg-surface-hover border border-border font-medium transition-colors cursor-pointer"
+                          title="Self-contained link with full training text"
+                        >
+                          {copied ? "Copied!" : "Training Permalink"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Officer list */}
           <div className="flex-1 overflow-y-auto">
             {briefing.attendances.map((att) => {
@@ -348,44 +387,6 @@ export default function BriefingPage({ params }: { params: Promise<{ id: string 
             })}
           </div>
 
-          {/* QR Code — always visible at bottom of roster */}
-          {(() => {
-            const origin = typeof window !== "undefined" ? window.location.origin : "";
-            const joinUrl = `${origin}/join/${briefing.accessCode}`;
-            const fullTrainingUrl = trainingUrl ? `${origin}${trainingUrl}` : null;
-            return (
-              <div className="border-t border-border bg-surface-raised p-4">
-                <div className="flex items-center gap-4">
-                  <div className="bg-white p-2.5 rounded-xl shrink-0">
-                    <QRCode value={joinUrl} size={100} level="L" />
-                  </div>
-                  <div className="space-y-2 min-w-0">
-                    <div>
-                      <div className="text-[10px] text-slate-500 uppercase tracking-wider">Scan to check in</div>
-                      <div className="font-mono text-2xl font-black tracking-[0.15em] text-accent">{briefing.accessCode}</div>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      <button
-                        onClick={() => { navigator.clipboard.writeText(joinUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
-                        className="px-3 py-1.5 text-[10px] rounded-lg bg-accent hover:bg-blue-500 font-medium transition-colors cursor-pointer"
-                      >
-                        {copied ? "Copied!" : "Copy Link"}
-                      </button>
-                      {fullTrainingUrl && (
-                        <button
-                          onClick={() => { navigator.clipboard.writeText(fullTrainingUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
-                          className="px-3 py-1.5 text-[10px] rounded-lg bg-surface hover:bg-surface-hover border border-border font-medium transition-colors cursor-pointer"
-                          title="Self-contained link with full training text"
-                        >
-                          {copied ? "Copied!" : "Training Permalink"}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })()}
         </div>
 
         {/* ── RIGHT PANEL: Briefing content ── */}
